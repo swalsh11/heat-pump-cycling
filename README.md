@@ -6,8 +6,8 @@ change to the weather-compensation curve, setback schedule or room-controller mo
 Built around a Daikin Altherma (ESPAltherma + emoncms + Home Assistant), but nothing is Daikin-specific: it needs a time series of the
 heat pump's electrical power, outdoor temperature and flow setpoint.
 
-Worked example and findings: [field notes](https://github.com/swalsh11/heat-pump-anti-cycling/blob/main/docs/field-notes-curve-and-setback.md).
-Related: [heat-pump-anti-cycling](https://github.com/swalsh11/heat-pump-anti-cycling),
+Worked example and findings: [field notes](https://github.com/swalsh11/heat-pump-guardian/blob/main/docs/field-notes-curve-and-setback.md).
+Related: [heat-pump-guardian](https://github.com/swalsh11/heat-pump-guardian),
 [heat-pump-foresight](https://github.com/swalsh11/heat-pump-foresight),
 [heat-pump-design-skill](https://github.com/swalsh11/heat-pump-design-skill).
 
