@@ -1,0 +1,5 @@
+.env
+config.json
+changelog.md
+data/
+__pycache__/
