@@ -1,4 +1,4 @@
-# heatpump-cycling
+# heat-pump-cycling
 
 Small, dependency-free Python tools (standard library only) for finding out whether a heat pump is **short cycling**, and whether a
 change to the weather-compensation curve, setback schedule or room-controller modulation made it better or worse.
@@ -33,8 +33,8 @@ A compressor **run** is a period where the power feed is above `compressor_on_w`
 ## Setup
 
 ```bash
-git clone https://github.com/swalsh11/heatpump-cycling.git
-cd heatpump-cycling
+git clone https://github.com/swalsh11/heat-pump-cycling.git
+cd heat-pump-cycling
 cp .env.example .env              # then edit: emoncms READ key, HA URL + token (optional)
 cp config.example.json config.json
 cp changelog.example.md changelog.md
