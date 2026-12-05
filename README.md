@@ -19,6 +19,7 @@ Related: [heat-pump-guardian](https://github.com/swalsh11/heat-pump-guardian),
 | `scripts/analyze.py` | Daily table of compressor starts, share of short runs, mean run length, plus starts by 3-hour block |
 | `scripts/fetch_ha_outdoor.py` | Download outdoor temperature history from Home Assistant (more frequent than most emoncms feeds) |
 | `scripts/compare.py` | Compare settings periods **at matched outdoor temperature**: starts per 24 h, short-run share and mean run per outdoor bin |
+| `scripts/design_compare.py` | Measured heat output, electricity and COP against the manufacturer's ecodesign curve (`design/`), by outdoor temperature |
 | `scripts/offset.py` | Reconstruct the room controller's modulation: `offset = flow setpoint - curve(outdoor temp)` |
 | `scripts/ha_snapshot.py` | Print current values of chosen Home Assistant entities |
 
@@ -81,10 +82,13 @@ python3 fetch_ha_outdoor.py 2026-10-01 2026-11-19
 # 4. Compare your settings periods at the same outdoor temperature (2 C bins)
 python3 compare.py 2
 
-# 5. Madoka / room-controller offset per day (uses every file in data/)
+# 5. Measured vs manufacturer design curve (needs the em_ft feed too)
+python3 design_compare.py 2 2026-10-01
+
+# 6. Madoka / room-controller offset per day (uses every file in data/)
 python3 offset.py
 
-# 6. Live check of Home Assistant entities
+# 7. Live check of Home Assistant entities
 python3 ha_snapshot.py
 ```
 
