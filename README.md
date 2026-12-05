@@ -17,6 +17,8 @@ Related: [heat-pump-guardian](https://github.com/swalsh11/heat-pump-guardian),
 |---|---|
 | `scripts/fetch_emoncms.py` | Download feeds from emoncms (30 s resolution) into `data/` |
 | `scripts/analyze.py` | Daily table of compressor starts, share of short runs, mean run length, plus starts by 3-hour block |
+| `scripts/fetch_ha_outdoor.py` | Download outdoor temperature history from Home Assistant (more frequent than most emoncms feeds) |
+| `scripts/compare.py` | Compare settings periods **at matched outdoor temperature**: starts per 24 h, short-run share and mean run per outdoor bin |
 | `scripts/offset.py` | Reconstruct the room controller's modulation: `offset = flow setpoint - curve(outdoor temp)` |
 | `scripts/ha_snapshot.py` | Print current values of chosen Home Assistant entities |
 
@@ -51,6 +53,8 @@ chmod 600 .env
 | `emoncms.feeds` | Map of short name -> your emoncms feed id (see Requirements) |
 | `compressor_on_w` | Power above this means the compressor is running. Pick a value above your circulation-pump-only draw (about 500 W here; check a quiet period of your own data) |
 | `short_run_min` | Runs this long or shorter count as short (default 5) |
+| `ha_outdoor_entity` | HA entity for outdoor temperature. If `data/ha_od_*.json` exists, all scripts use it instead of the emoncms `od` feed |
+| `periods` | Settings periods for `compare.py`: list of `{name, from}` (UTC), oldest first. Start a new period each time you change something |
 | `curves` | History of your weather-compensation curve, oldest first. `cold_at_minus10` is the flow target at -10 C outdoors, `warm_at_plus20` at +20 C. `from` is the UTC time that curve took effect. Add an entry every time you change the curve |
 | `ha_entities` | Home Assistant entity ids for `ha_snapshot.py` |
 
@@ -71,10 +75,16 @@ python3 fetch_emoncms.py 2026-10-01 2026-11-19 state        # retry just one fee
 # 2. Starts per day / short-run share / mean run, then starts by 3-hour block
 python3 analyze.py 2026-10-01 2026-11-19
 
-# 3. Madoka / room-controller offset per day (uses every file in data/)
+# 3. Outdoor temperature from Home Assistant (recommended: many emoncms outdoor feeds only update every few hours)
+python3 fetch_ha_outdoor.py 2026-10-01 2026-11-19
+
+# 4. Compare your settings periods at the same outdoor temperature (2 C bins)
+python3 compare.py 2
+
+# 5. Madoka / room-controller offset per day (uses every file in data/)
 python3 offset.py
 
-# 4. Live check of Home Assistant entities
+# 6. Live check of Home Assistant entities
 python3 ha_snapshot.py
 ```
 
@@ -84,10 +94,12 @@ python3 ha_snapshot.py
   The 3-hour table shows *when* the cycling happens (overnight = setback issue; evening = low load / curve too low).
 - **`offset.py`** - mean offset and 5th/95th percentile per day, plus how often the offset is at the +/-4.5 K and +/-9.5 K limits.
   If it rarely reaches your max-modulation setting, raising that setting will change little.
+- **`compare.py`** - the fair comparison. Rows with the same outdoor bin but different periods show the effect of your changes; rows in different bins mostly show weather. Cycling is strongly outdoor-temperature dependent (in the worked example runs are long below about 6 C and short above about 9 C).
 - A good experiment: change **one** thing, log it in `changelog.md`, wait 3-4 days, re-fetch and compare against matched outdoor temperatures.
 
 ## Notes and limits
 
+- Check how often your emoncms outdoor feed updates: a stale feed makes daily averages misleading. Prefer the HA history (`fetch_ha_outdoor.py`).
 - Power thresholds assume a sampling interval of 30 s; very short bursts (a few seconds) are not resolved.
 - `offset.py` assumes the curve is linear between -10 C and +20 C and clamped outside it. Check it against your controller; if your curve has a
   different shape or end points, edit `curve()` in `scripts/offset.py`.

@@ -3,7 +3,7 @@ Compressor 'run' = power above compressor_on_w (config.json). Hot-water runs exc
 Prints: daily table, and short-run share by 3-hour block, with change-log dates marked."""
 import sys,json,datetime as dt
 from collections import defaultdict
-from common import ROOT,config,changelog_dates
+from common import ROOT,config,changelog_dates,outdoor_on
 S,E=sys.argv[1],sys.argv[2]; CFG=config()
 L=lambda n:json.load(open(ROOT/'data'/f'em_{n}_{S}_{E}.json'))
 def ff(a):
@@ -12,7 +12,7 @@ def ff(a):
         if v is not None:l=v
         o.append(l)
     return o
-pw,od,dhw=L('pw'),ff(L('od')),ff(L('dhw'))
+pw,dhw=L('pw'),ff(L('dhw')); od=outdoor_on([t for t,_ in pw])
 runs=[];st=None
 for i,(t,v) in enumerate(pw):
     on=v is not None and v>CFG['compressor_on_w']

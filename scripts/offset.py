@@ -2,7 +2,7 @@
 Usage: offset.py   (uses data/ files from fetch_emoncms.py; merges overlapping ranges)"""
 import json,glob,datetime as dt
 from collections import defaultdict
-from common import ROOT,config
+from common import ROOT,config,outdoor_on
 def load(n):
     m={}
     for f in glob.glob(str(ROOT/'data'/f'em_{n}_*.json')):
@@ -18,7 +18,7 @@ def ff(a):
 sp=load('sp'); ts=[t for t,_ in sp]
 def aligned(n):
     d=dict(load(n)); return ff([(t,d.get(t)) for t in ts])
-od,dh,stt,pw=aligned('od'),aligned('dhw'),aligned('state'),aligned('pw')
+dh,stt,pw=aligned('dhw'),aligned('state'),aligned('pw'); od=outdoor_on(ts)
 U=lambda s:int(dt.datetime.fromisoformat(s).replace(tzinfo=dt.timezone.utc).timestamp()*1000)  # times are UTC
 CFG=config()
 CURVES=[(U(c['from']),(c['cold_at_minus10'],c['warm_at_plus20'])) for c in sorted(CFG['curves'],key=lambda c:c['from'])]
