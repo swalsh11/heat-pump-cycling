@@ -19,6 +19,7 @@ Related: [heat-pump-guardian](https://github.com/swalsh11/heat-pump-guardian),
 | `scripts/analyze.py` | Daily table of compressor starts, share of short runs, mean run length, plus starts by 3-hour block |
 | `scripts/fetch_ha_outdoor.py` | Download outdoor temperature history from Home Assistant (more frequent than most emoncms feeds) |
 | `scripts/compare.py` | Compare settings periods **at matched outdoor temperature**: starts per 24 h, short-run share and mean run per outdoor bin |
+| `scripts/flow_check.py` | Three-way heat check on long steady runs: heat meter vs a second flow reading vs electricity x design COP, with the flow-scale each implies |
 | `scripts/design_compare.py` | Measured heat output, electricity and COP against the manufacturer's ecodesign curve (`design/`), by outdoor temperature |
 | `scripts/offset.py` | Reconstruct the room controller's modulation: `offset = flow setpoint - curve(outdoor temp)` |
 | `scripts/ha_snapshot.py` | Print current values of chosen Home Assistant entities |
@@ -85,6 +86,9 @@ python3 compare.py 2
 # 5. Measured vs manufacturer design curve (needs the em_ft feed too).
 #    Uses design_file from config.json; the default is the Daikin EBLA06E3V3 - see design/README.md for your unit
 python3 design_compare.py 2 2026-10-01
+
+# 5b. Is the flow reading right? Steady runs only: heat meter vs electricity x design COP
+python3 flow_check.py 2 2026-10-01
 
 # 6. Madoka / room-controller offset per day (uses every file in data/)
 python3 offset.py
