@@ -10,7 +10,11 @@
       "rt": 0,
       "dhw": 0,
       "room": 0,
-      "state": 0
+      "state": 0,
+      "esp_hp": 0,
+      "esp_pw": 0,
+      "esp_fr": 0,
+      "hm_fr": 0
     }
   },
   "compressor_on_w": 500,
