@@ -10,7 +10,14 @@ from collections import defaultdict
 from common import ROOT,config,merged,ffill,outdoor_on
 CFG=config(); W=float(sys.argv[1]) if len(sys.argv)>1 else 2
 T0=int(__import__('datetime').datetime.fromisoformat(sys.argv[2] if len(sys.argv)>2 else '2000-01-01').replace(tzinfo=__import__('datetime').timezone.utc).timestamp()*1000)
-D=json.load(open(ROOT/'design'/'ebla06e3v3_ecodesign.json'))['points']
+_df=ROOT/CFG.get('design_file','design/ebla06e3v3_ecodesign.json')
+try: _raw=json.load(open(_df))
+except (OSError,ValueError) as e: sys.exit(f'cannot read design_file {_df}: {e}')
+D=_raw.get('points') if isinstance(_raw,dict) else None
+if not D or 'W35' not in D or len(D['W35'])<4: sys.exit(f'{_df}: needs points.W35 with at least 4 outdoor temperatures (see design/README.md)')
+if 'W55' not in D:
+    print('note: no W55 points in design file; estimating W55 COP as 0.65 x W35')
+    D['W55']={k:{'pdh_kw':v['pdh_kw'],'cop':v['cop']*0.65} for k,v in D['W35'].items()}
 def curve(w,key,t):
     pts=sorted([(float(k),v[key]) for k,v in D[w].items()])
     xs=[p[0] for p in pts]

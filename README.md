@@ -82,7 +82,8 @@ python3 fetch_ha_outdoor.py 2026-10-01 2026-11-19
 # 4. Compare your settings periods at the same outdoor temperature (2 C bins)
 python3 compare.py 2
 
-# 5. Measured vs manufacturer design curve (needs the em_ft feed too)
+# 5. Measured vs manufacturer design curve (needs the em_ft feed too).
+#    Uses design_file from config.json; the default is the Daikin EBLA06E3V3 - see design/README.md for your unit
 python3 design_compare.py 2 2026-10-01
 
 # 6. Madoka / room-controller offset per day (uses every file in data/)
